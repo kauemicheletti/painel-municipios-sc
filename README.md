@@ -77,6 +77,26 @@ git push origin main; git push origin "$(git subtree split --prefix dashboard ma
 ```
 
 O `.gitignore` deixa de fora `data/`, `logs/`, `references/*.xlsx` e `.venv/`; os dados ficam nas Releases do repositório (veja "Dados na nuvem").
+## Dados na nuvem
+
+Tudo o que fica fora do repositório (`data/`, ~9 GB) está guardado nas Releases:
+https://github.com/kauemicheletti/painel-municipios-sc/releases/latest
+
+| Arquivo | Conteúdo |
+|---|---|
+| `dados-processados.tar` | `data/mart`, `data/clean`, `data/staging` e `data/raw/manifest.csv` |
+| `brutos-ibge-datasus-inep-mds-tesouro.tar` | arquivos brutos dessas fontes, com os `.meta.json` |
+| `brutos-mte-rais.tar` | microdados RAIS (MTE) |
+| `brutos-rfb-cnpj.tar.part001…` | CNPJ da Receita Federal, em partes de até 1,9 GB |
+| `SHA256SUMS.txt` | hash de cada arquivo acima |
+
+Para remontar `data/` depois de baixar tudo numa pasta:
+
+```powershell
+.venv\Scripts\python -I pipeline\tools\empacotar_dados.py --restaurar <pasta com os downloads>
+```
+
+Para gerar uma nova versão dos pacotes: `.venv\Scripts\python -I pipeline\tools\empacotar_dados.py data\_release`, depois `gh release create` com os arquivos de `data\_release`.
 ## Reproduzir ou atualizar
 
 Primeira vez (Python 3.13):
