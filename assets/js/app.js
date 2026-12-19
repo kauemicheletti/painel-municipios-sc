@@ -580,7 +580,9 @@ function renderMet(){
   <h3 id="met-bases">Bases de dados baixadas (${D.fontes.length} arquivos brutos)</h3>
   <table><tr><th>Base / tabela</th><th>Arquivos</th><th>Baixado em (UTC)</th><th>Exemplo de URL do download</th></tr>${Object.entries(grp).sort().map(([k, g]) =>
     `<tr><td>${esc(D.tabelas[k] || k)}<br><code>data/raw/${esc(k)}/</code></td><td>${g.n}</td><td>${esc(g.d0.slice(0, 10))}${g.d1.slice(0, 10) !== g.d0.slice(0, 10) ? " a " + esc(g.d1.slice(0, 10)) : ""}</td><td><code>${esc(g.url)}</code></td></tr>`).join("")}</table>
-  <p class="note">A lista completa (arquivo, URL, data e SHA-256) está em <code>data/raw/manifest.csv</code> e, para a seleção atual, na aba "fontes" do Excel.</p></div>`;
+  <p class="note">A lista completa (arquivo, URL, data e SHA-256) está em <code>data/raw/manifest.csv</code> e, para a seleção atual, na aba "fontes" do Excel.</p>
+  <h3 id="met-download">Baixar os dados completos</h3>
+  <p>Os arquivos brutos exatamente como as fontes entregaram, as tabelas padronizadas e o código que gera este painel ficam guardados no GitHub: <a href="https://github.com/kauemicheletti/painel-municipios-sc/releases/latest" target="_blank" rel="noopener noreferrer">dados para download</a> · <a href="https://github.com/kauemicheletti/painel-municipios-sc" target="_blank" rel="noopener noreferrer">código-fonte</a>.</p></div>`;
   $("metQ").oninput = e => { const q = e.target.value.toLowerCase(); $("metT").querySelectorAll("tbody tr").forEach(tr => tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none"); };
   $("view").querySelectorAll(".met nav a").forEach(a => a.onclick = ev => { ev.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({behavior: "smooth"}); });
 }
