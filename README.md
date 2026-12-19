@@ -1,121 +1,111 @@
-# Municípios de SC: base de dados rastreável e painel
+# Municípios de Santa Catarina — dados rastreáveis
 
-Base municipal de Santa Catarina (295 municípios) montada **direto das fontes oficiais**, com cada valor marcado pela origem e ligado ao arquivo bruto de onde saiu. Inclui um painel para selecionar municípios e variáveis e exportar para Excel.
+**Painel:** https://kauemicheletti.github.io/painel-municipios-sc/
 
-## Como usar o painel
+![Painel com mapa de Santa Catarina e gráfico ao lado](docs/design/capturas/rodada3/4-desktop-mapa-e-grafico.png)
 
-```powershell
-.venv\Scripts\python -m http.server 8765 --bind 127.0.0.1 --directory dashboard
-```
+Base de dados dos **295 municípios catarinenses**, com **200 indicadores** de 2002 a 2026, montada direto das fontes oficiais. Cada número carrega sua origem e aponta para o arquivo de onde saiu.
 
-Depois abra http://127.0.0.1:8765 no navegador.
+## Objetivo
 
-1. **Municípios**: busque pelo nome ou adicione um grupo inteiro (região intermediária ou imediata, meso ou microrregião).
-2. **Indicadores**: ficam agrupados por tema. Cada um tem uma etiqueta de origem e um tooltip com o método.
-3. **Anos**: escolha o ano mais recente de cada indicador ou um intervalo.
-4. **Ver**: aba *Tabela* (clique em qualquer número para ver a tabela de origem, a seleção exata e o link de consulta), *Gráfico de linha* (até 8 municípios), *Mapa* (um indicador e um ano para os 295 municípios; hachura = estimado; clique seleciona) e *Metodologia e fontes*.
-5. **Baixar Excel**: o arquivo traz as abas `dados` (largo), `dados_longo` (um valor por linha, com origem, mín–máx, tabela na fonte, seleção exata, link de consulta e arquivo bruto), `dicionario` e `fontes` (URL, data e SHA-256 de cada arquivo bruto usado).
+Comparar municípios de Santa Catarina em economia, emprego, empresas, população, finanças públicas, saúde, educação e assistência social, usando só números que possam ser conferidos.
 
-A seleção fica gravada no endereço da página (depois do `#`). Copiar o link reproduz a mesma seleção.
+Três princípios guiam o projeto:
+
+- **Rastreabilidade.** Todo valor leva à tabela de origem, à seleção exata (município, ano, variável, filtro) e ao arquivo bruto baixado, que tem data e hash SHA-256.
+- **Transparência sobre o que é estimado.** Quando a fonte não publica um número (por exemplo, por sigilo estatístico), a estimativa vem marcada e, sempre que possível, acompanhada do intervalo mínimo–máximo possível.
+- **Reprodutibilidade.** Os números do painel são gerados por código, a partir dos arquivos brutos guardados sem alteração.
+
+## O painel
+
+- **Tabela:** municípios × indicadores × anos. Um clique em qualquer número mostra de onde ele veio e a posição do município no estado.
+- **Gráficos:** séries no tempo, variação percentual acumulada ou anual, e participação de cada município na seleção, com escala linear ou logarítmica.
+- **Mapa:** os 295 municípios coloridos por um indicador, com zoom e gráfico ao lado.
+- **Filtros:** municípios por região (IBGE), por porte (população, PIB ou VAB) e perguntas prontas. Opção "por mil habitantes" para comparar municípios de tamanhos diferentes.
+- **Exportação:** CSV e Excel. O Excel traz, para cada valor, a origem, a tabela na fonte, o link de consulta e o hash do arquivo bruto.
+
+A seleção fica gravada no endereço da página, então copiar o link reproduz a mesma visão.
+
+## Fontes
+
+| Tema | Fonte | Anos |
+|---|---|---|
+| Estabelecimentos, pessoal ocupado e salários por setor (CNAE) | IBGE — CEMPRE (SIDRA 6450 e 9528) | 2006–2024 |
+| Emprego formal e estabelecimentos por setor e porte | MTE/PDET — microdados da RAIS | 2006–2025 |
+| Empresas (CNPJ): ativas, aberturas, baixas, MEI, porte | Receita Federal — Dados Abertos do CNPJ | 2006–2025 + posição atual |
+| População | IBGE — estimativas, Contagem 2007, Censos 2010 e 2022 | 2002–2026 |
+| Censo 2022: idade, renda, alfabetização, saneamento, urbanização | IBGE — SIDRA | 2022 |
+| PIB e valor adicionado (VAB) | IBGE — PIB dos Municípios (SIDRA 5938) | 2002–2023 |
+| Agropecuária | IBGE — Censo Agro 2017 | 2017 |
+| Educação (Ideb) | INEP | 2005–2025 |
+| Saúde: óbitos, nascidos vivos, leitos | DATASUS — SIM, SINASC, CNES | 2006–2025 |
+| Assistência social | MDS/SAGI — MI Social | 2012–2025 |
+| Receitas e despesas municipais | Tesouro Nacional — Siconfi (DCA) | 2014–2025 |
+
+Indicadores por tema: Empresas — CNPJ (57), Empresas e emprego — RAIS (46), Empresas e emprego — CEMPRE (31), Finanças municipais (21), Renda e economia (16), População e território (11), Saúde e saneamento (8), Assistência social (6), Educação (4).
 
 ## Origem de cada número
 
-| Origem | Significado | Como aparece |
-|---|---|---|
-| Direto da fonte | Número exatamente como a fonte publica | normal |
-| Calculado da fonte | Conta exata sobre dados da fonte (soma de microdados, razão, per capita, %) | normal |
-| **Estimado** | A fonte não publica (sigilo do IBGE ou ano sem dado) e o valor foi estimado | amarelo, itálico, com mín–máx |
-| **Calculado de estimado** | Conta que usa ao menos um valor estimado | laranja, itálico |
+A classificação vale **valor por valor**, não só por indicador.
 
-## Estrutura
+| Origem | Significado |
+|---|---|
+| **Direto da fonte** | Número exatamente como a fonte publica |
+| **Calculado da fonte** | Conta exata sobre números publicados: soma de microdados, razão, per capita ou % |
+| **Estimado** | A fonte não publica o número (sigilo ou ano sem dado oficial); o valor é estimado e, quando possível, vem com mínimo e máximo |
+| **Calculado de estimado** | Conta que usa ao menos um valor estimado |
 
-```
-dashboard/                 SITE ESTÁTICO (é esta pasta que se publica; não precisa de servidor próprio)
-  index.html               estrutura da página
-  assets/css/style.css     aparência
-  assets/js/app.js         lógica (filtros, tabela, gráfico, mapa, metodologia, exportação)
-  data/data.js             GERADO pelo pipeline (não editar à mão)
-  vendor/                  bibliotecas de terceiros (SheetJS + licença)
-pipeline/                  código Python: extract → clean → mart → tests
-  extract/  eNN_*.py       baixa as fontes para data/raw (e filtra SC para data/staging)
-  clean/    cNN_*.py       padroniza em formato longo com origem por valor
-  mart/     m01_build.py   junta tudo e gera dashboard/data/data.js
-  tests/    tNN_*.py       reconciliação com a v5 e sanidade
-  lib/                     funções comuns (download com hash, caminhos, indicadores)
-  ref/                     tabelas de referência versionadas (mapa CNAE→corte, mapa município RFB→IBGE)
-  run_all.py               roda tudo em ordem
-data/                      NÃO versionado (gerado; dezenas de GB)
-  raw/                     bruto IMUTÁVEL, como a fonte entrega; cada arquivo com .meta.json (URL, data, SHA-256)
-  raw/manifest.csv         consolidado de todos os .meta.json
-  staging/                 RAIS e CNPJ: só as linhas de SC, sem alterar valores
-  clean/                   tabelas padronizadas (formato longo)
-  mart/                    indicadores.parquet, catalogo.csv, municipios.csv
-  tmp/                     descompactação temporária (pode apagar)
-docs/                      auditoria da planilha v5, reconciliação, metodologia; docs/design/capturas = telas das rodadas de redesenho
-references/                planilha v5 original (usada só pelos testes de reconciliação)
-logs/                      saídas das execuções longas (não versionado)
-requirements.txt           dependências Python
-```
+Exemplo: o PIB per capita é "calculado da fonte" de 2002 a 2022, mas "calculado de estimado" em 2023, porque o IBGE não publicou a população de 2023 e ela foi interpolada.
 
-### Para alterar o site
+## Metodologia
 
-- Texto e layout: `dashboard/index.html`; cores e espaçamentos: `dashboard/assets/css/style.css` (variáveis no topo); comportamento: `dashboard/assets/js/app.js`.
-- Os dados nunca se editam no site: mude o pipeline e rode `pipeline/mart/m01_build.py`, que regrava `dashboard/data/data.js`.
-- Para publicar (GitHub Pages, Netlify, servidor da instituição), basta copiar a pasta `dashboard/` inteira.
-- **Ao publicar uma versão nova**, aumente o `?v=` dos três links em `index.html` (CSS, dados e JS); sem isso, quem já abriu o painel pode continuar vendo a versão antiga guardada no navegador.
-- **Compressão:** `data.js` tem ~14 MB, mas cai para ~2,7 MB com gzip/brotli. GitHub Pages e Netlify comprimem sozinhos; em servidor próprio, ative a compressão para `.js`.
-- **Segurança:** o site é estático, sem login, sem banco e sem chamadas externas. `index.html` traz uma Content-Security-Policy que só permite scripts e estilos do próprio site e bloqueia conexões de rede; links externos abrem com `noopener`. Se o servidor permitir cabeçalhos, acrescente `X-Content-Type-Options: nosniff` e `Referrer-Policy: no-referrer`. Procedência da biblioteca de terceiros: `dashboard/vendor/README.md`.
+### Estimativas
 
-### Publicar no GitHub Pages
+- **CEMPRE (pessoal ocupado por município × setor).** O IBGE oculta células com poucas empresas. A estimativa usa toda a hierarquia publicada no município (total → seção → divisão → grupo): o que sobra de cada nível é repartido entre os itens ocultos, com peso pelo número de estabelecimentos. Quando só um item está oculto, o valor é deduzido exatamente. Para cada setor calcula-se também o **intervalo possível**; se mínimo e máximo coincidem, o valor é exato.
+- **MEI em anos passados (CNPJ).** A Receita publica só o período mais recente de opção pelo MEI. Quem entrou e saiu mais de uma vez perde os períodos anteriores, então anos antigos tendem a ficar subestimados.
+- **População de 2023.** Sem estimativa nem censo, ela é interpolada entre 2022 e 2024.
 
-Site no ar: https://kauemicheletti.github.io/painel-municipios-sc/ (repositório `kauemicheletti/painel-municipios-sc`).
+### Definições
 
-O GitHub Pages serve a branch `gh-pages`, que contém só a pasta `dashboard/`. Para publicar uma versão nova, depois do commit na `main`:
+- **Cortes setoriais:** Tecnologia (TIC, OCDE/IBGE), Hotelaria e Turismo (ACT, IPEA/MTur) e serviços básicos, técnicos e especializados (Eurostat LKIS/KIS), sobre 285 grupos da CNAE 2.0.
+- **Porte na RAIS:** régua do Sebrae aplicada aos vínculos do *estabelecimento*. Indústria e construção: micro até 19, pequena 20–99, média 100–499, grande 500+. Demais setores: micro até 9, pequena 10–49, média 50–99, grande 100+.
+- **Porte no CNPJ:** enquadramento declarado à Receita (MEI, ME, EPP, demais), não o faturamento real.
+- **CEMPRE, RAIS e CNPJ medem coisas diferentes** e não devem bater: o CEMPRE conta pessoal ocupado (inclui sócios), a RAIS conta vínculos formais em 31/12 e o CNPJ conta cadastros.
 
-```powershell
-git push origin main; git push origin "$(git subtree split --prefix dashboard main):refs/heads/gh-pages" --force
-```
+### Cuidados de interpretação
 
-O `.gitignore` deixa de fora `data/`, `logs/`, `references/*.xlsx` e `.venv/`; os dados ficam nas Releases do repositório (veja "Dados na nuvem").
-## Dados na nuvem
+- **CEMPRE 2021→2022** e **RAIS 2023:** quebras de série pela adoção do eSocial.
+- **População 2021→2022:** as estimativas anteriores ao Censo 2022 não foram revistas, e alguns municípios mostram saltos de nível.
+- **VAB 2022–2023:** o IBGE ainda não publicou o VAB municipal por atividade.
+- **Mortalidade infantil:** em municípios pequenos, um óbito muda muito a taxa. Prefira somar vários anos.
+- **Siconfi:** valores declarados pelo próprio município. Quem não declarou no ano fica vazio.
 
-Tudo o que fica fora do repositório (`data/`, ~9 GB) está guardado nas Releases:
-https://github.com/kauemicheletti/painel-municipios-sc/releases/latest
+### Verificação
+
+- **Testes de sanidade e de consistência:** por exemplo, a soma dos setores bate com o total do município, e nenhuma estimativa fica fora do intervalo possível.
+- **Reconciliação com a planilha anterior (v5):** o novo método mostrou que 13.790 combinações município × setor tratadas antes como estimadas são exatas.
+- **Auditoria amostral:** valores sorteados por fonte e origem são conferidos na API oficial ou recalculados a partir dos arquivos brutos com código independente.
+
+Detalhes completos: [metodologia](docs/02_metodologia.md) · [auditoria da planilha v5](docs/01_auditoria_planilha_v5.md) · [reconciliação](docs/reconciliacao_v5.md) · [auditoria amostral](docs/03_auditoria_amostral.md)
+
+## Dados completos
+
+Os arquivos brutos exatamente como as fontes entregaram (cerca de 9 GB), as tabelas padronizadas e o manifesto com URL, data e SHA-256 de cada download estão nas [Releases](https://github.com/kauemicheletti/painel-municipios-sc/releases/latest):
 
 | Arquivo | Conteúdo |
 |---|---|
-| `dados-processados.tar` | `data/mart`, `data/clean`, `data/staging` e `data/raw/manifest.csv` |
-| `brutos-ibge-datasus-inep-mds-tesouro.tar` | arquivos brutos dessas fontes, com os `.meta.json` |
-| `brutos-mte-rais.tar` | microdados RAIS (MTE) |
-| `brutos-rfb-cnpj.tar.part001…` | CNPJ da Receita Federal, em partes de até 1,9 GB |
-| `SHA256SUMS.txt` | hash de cada arquivo acima |
+| `dados-processados.tar` | tabelas padronizadas, indicadores finais e manifesto dos downloads |
+| `brutos-ibge-datasus-inep-mds-tesouro.tar` | arquivos brutos dessas fontes |
+| `brutos-mte-rais.tar` | microdados da RAIS |
+| `brutos-rfb-cnpj.tar.part001…004` | Dados Abertos do CNPJ, em partes |
+| `SHA256SUMS.txt` | hash de cada pacote |
 
-Para remontar `data/` depois de baixar tudo numa pasta:
+Para remontar a pasta `data/` a partir dos pacotes baixados: `python -I pipeline/tools/empacotar_dados.py --restaurar <pasta>`.
 
-```powershell
-.venv\Scripts\python -I pipeline\tools\empacotar_dados.py --restaurar <pasta com os downloads>
+## Organização do repositório
+
 ```
-
-Para gerar uma nova versão dos pacotes: `.venv\Scripts\python -I pipeline\tools\empacotar_dados.py data\_release`, depois `gh release create` com os arquivos de `data\_release`.
-## Reproduzir ou atualizar
-
-Primeira vez (Python 3.13):
-
-```powershell
-python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
+dashboard/   painel (HTML, CSS, JavaScript e os dados já processados)
+pipeline/    código Python: extração → limpeza → indicadores → testes
+docs/        metodologia, auditorias e reconciliação
 ```
-
-```powershell
-.venv\Scripts\python -I pipeline\run_all.py
-```
-
-Esse comando baixa só o que falta, recalcula tudo e roda os testes. Para atualizar uma fonte, apague o arquivo em `data/raw` (com o `.meta.json`) e rode de novo. A primeira execução baixa cerca de 3 GB (RAIS e DATASUS) mais uns 7 GB do CNPJ e leva algumas horas, porque o Siconfi limita a taxa de consultas.
-
-## Auditar um número
-
-1. No painel, clique no número; ou, na aba `dados_longo` do Excel, veja `origem`, `tabela_na_fonte`, `selecao_e_metodo` e `consulta_na_fonte` (IBGE: link já filtrado no município, ano, variável e categorias; microdados: arquivo oficial + filtro descrito).
-2. Em `data/raw/manifest.csv` (ou na aba `fontes`), o arquivo tem URL, data e SHA-256. Baixe pela URL e compare o hash.
-3. Para os "calculados", o método de cada indicador está no `dicionario` (`metodo`) e no código em `pipeline/clean/`.
-4. Para os "estimados" do CEMPRE, veja `docs/02_metodologia.md` e `pipeline/clean/c03_cempre_cortes.py`.
-
-**Auditoria amostral automática:** `.venv\Scripts\python -I pipeline\run_all.py --auditoria` (ou só `pipeline\tests\t04_auditoria_amostral.py`) sorteia 59 valores por fonte × origem, confere cada um na API oficial ou recalculando dos arquivos brutos com código independente, e grava o resultado em `docs/03_auditoria_amostral.md`.
