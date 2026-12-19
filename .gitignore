@@ -1,0 +1,21 @@
+# ambiente
+.venv/
+__pycache__/
+*.pyc
+
+# dados gerados (reproduzíveis com pipeline/run_all.py; dezenas de GB)
+/data/
+/logs/
+*.log
+
+# planilha de referência grande (40 MB): versionar só se o repositório permitir
+references/*.xlsx
+
+# o site publicado precisa de dashboard/data/data.js: ele NÃO é ignorado
+
+# editor / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.claude/
