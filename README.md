@@ -68,12 +68,15 @@ requirements.txt           dependências Python
 
 ### Publicar no GitHub Pages
 
-1. Instale o Git e crie um repositório vazio no GitHub (sem README).
-2. Na pasta do projeto: `git init -b main`, `git add -A`, `git commit -m "Painel de municípios de SC"`, `git remote add origin <URL do repositório>`, `git push -u origin main`.
-3. No GitHub: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
-4. O workflow `.github/workflows/pages.yml` publica a pasta `dashboard/` a cada push na `main`. O endereço fica em `https://<usuário>.github.io/<repositório>/`.
+Site no ar: https://kauemicheletti.github.io/painel-municipios-sc/ (repositório `kauemicheletti/painel-municipios-sc`).
 
-O `.gitignore` deixa de fora `data/` (dados brutos, ~9 GB), `logs/`, `references/*.xlsx` e `.venv/`; só `dashboard/data/data.js` vai junto, porque o site precisa dele. Limites do GitHub Pages: site até 1 GB e arquivos até 100 MB; o painel tem ~14 MB.
+O GitHub Pages serve a branch `gh-pages`, que contém só a pasta `dashboard/`. Para publicar uma versão nova, depois do commit na `main`:
+
+```powershell
+git push origin main; git push origin "$(git subtree split --prefix dashboard main):refs/heads/gh-pages" --force
+```
+
+O `.gitignore` deixa de fora `data/`, `logs/`, `references/*.xlsx` e `.venv/`; os dados ficam nas Releases do repositório (veja "Dados na nuvem").
 ## Reproduzir ou atualizar
 
 Primeira vez (Python 3.13):
