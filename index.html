@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Dashboard | Municípios de SC</title>
+<link rel="stylesheet" href="assets/css/style.css?v=6">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Dashboard | Municípios de SC</h1>
+    <span class="sub" id="sub"></span>
+  </div>
+  <nav class="tabs" aria-label="Visualização"><button data-tab="tab" aria-pressed="false">Tabela</button><button data-tab="chart" aria-pressed="false">Gráficos</button><button class="on" data-tab="map" aria-pressed="true">Mapa e gráfico</button><button data-tab="met" aria-pressed="false">Metodologia e fontes</button></nav>
+  <button type="button" id="fToggle" aria-expanded="true" aria-controls="filtros">Ocultar filtros</button>
+</header>
+<aside id="filtros" aria-label="Filtros">
+  <div class="fgrid">
+    <section class="f-mun">
+      <h2>Municípios <span class="n" id="nMun"></span></h2>
+      <div class="row"><select id="grpTipo" aria-label="Tipo de região">
+        <option value="regiao_intermediaria">Região intermediária (IBGE)</option>
+        <option value="regiao_imediata">Região imediata (IBGE)</option>
+        <option value="mesorregiao">Mesorregião</option>
+        <option value="microrregiao">Microrregião</option>
+      </select></div>
+      <div class="row"><select id="grpVal" aria-label="Região"></select><button id="grpAdd" title="Adicionar todos os municípios desta região">+ adicionar região</button></div>
+      <input type="search" id="munQ" placeholder="Buscar município…" aria-label="Buscar município">
+      <div class="row links"><button class="link" id="munAll">todos</button><button class="link" id="munSel">só selecionados</button><button class="link" id="munNone">limpar</button></div>
+      <div class="list" id="munList"></div>
+    </section>
+    <section class="f-ind">
+      <h2>Indicadores <span class="n" id="nInd"></span></h2>
+      <input type="search" id="indQ" placeholder="Buscar indicador…" aria-label="Buscar indicador">
+      <div class="row links end"><button class="link" id="indNone">limpar</button></div>
+      <div id="indList"></div>
+    </section>
+    <section class="f-side">
+      <h2>Atalhos</h2>
+      <label class="preset">Perguntas prontas <select id="preset" aria-label="Perguntas prontas"></select></label>
+      <h2>Anos</h2>
+      <label class="opt"><input type="radio" name="ymode" value="last" checked> Ano mais recente de cada indicador</label>
+      <label class="opt"><input type="radio" name="ymode" value="range"> Intervalo:</label>
+      <div class="yrs"><select id="y0" aria-label="Ano inicial"></select>a<select id="y1" aria-label="Ano final"></select></div>
+    </section>
+  </div>
+  <section class="f-base" aria-label="Filtrar municípios por porte">
+    <h2>Filtrar municípios por porte <small>(população, PIB ou VAB)</small></h2>
+    <div class="basebar">
+      <label>Base <select id="bsInd"><option value="pop">População</option><option value="pib">PIB</option><option value="vab">VAB total</option></select></label>
+      <label>Ano <select id="bsY"></select></label>
+      <label>Critério <select id="bsMode"><option value="top">Os maiores</option><option value="bottom">Os menores</option><option value="range">Faixa de valores</option></select></label>
+      <label id="bsTop">Quantos <input type="number" id="bsN" min="1" max="295" value="10"></label>
+      <span id="bsRng" hidden class="rng"><label>De <input type="number" id="bsMin" placeholder="mínimo"></label><label>até <input type="number" id="bsMax" placeholder="máximo"></label></span>
+      <span class="unit">Unidade: <b id="bsU"></b></span>
+      <span class="actions"><button id="bsAdd" type="button">+ Adicionar à seleção</button><button id="bsKeep" type="button">Manter só estes na seleção</button><button id="bsOnly" type="button" class="primary">Selecionar só estes</button></span>
+    </div>
+    <p class="note" id="bsInfo" aria-live="polite"></p>
+  </section>
+</aside>
+<main>
+  <div class="infobar">
+  <div class="legend">
+    <span><span class="cs">1.234</span>Direto da fonte ou calculado</span>
+    <span><span class="cs o-estimado">1.234</span>Estimado (há mínimo e máximo possíveis)</span>
+    <span><span class="cs o-calculado_estimado">1.234</span>Calculado a partir de estimado</span>
+    <span><button class="link" data-goto="met-origem">o que isso significa?</button></span>
+  </div>
+  <div class="toolbar">
+    <label class="opt" title="Divide contagens (empresas, empregos, leitos...) pela população: permite comparar municípios de tamanhos diferentes"><input type="checkbox" id="permil"> por mil habitantes</label>
+    <label class="opt"><input type="checkbox" id="showTotal"> linha "total da seleção"</label>
+    <span class="sp"></span>
+    <button id="csv">Baixar CSV</button>
+    <button class="primary" id="xlsx">Baixar Excel</button>
+  </div>
+  </div>
+  <div class="card" id="view"><div class="empty">Carregando dados (cerca de 3 MB)…</div></div>
+  <p class="note">Cada número leva à fonte: clique nele para ver a tabela de origem, a seleção exata (município, ano, variável, filtro) e o link de consulta. No Excel, a aba <b>dados_longo</b> traz essas mesmas informações para cada valor, e a aba <b>fontes</b> traz URL, data de download e hash SHA-256 de cada arquivo bruto.</p>
+</main>
+<div class="tip" id="tip"></div>
+<div class="drawer" id="det" role="dialog" aria-label="Detalhes do valor"><button class="x" id="detX" aria-label="Fechar">✕</button><div id="detBody"></div></div>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script src="data/data.js?v=3"></script>
+<script src="assets/js/app.js?v=6"></script>
+</body>
+</html>
